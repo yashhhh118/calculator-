@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the futuristic glassy UI */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            /* Animated gradient background */
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #0f0c29);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.75rem;
+        }
+
+        /* Glassmorphism Button Style */
+        .btn {
+            @apply w-full aspect-square rounded-full text-xl font-medium transition-all duration-150 flex items-center justify-center;
+            background: rgba(255, 255, 255, 0.05); /* Semi-transparent background */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px); /* Safari support */
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px); /* Lift on hover */
+        }
+        .btn:active {
+            transform: scale(0.95); /* Press down effect */
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Color coding for buttons */
+        .btn-num {
+            @apply text-white;
+        }
+        .btn-op {
+            @apply text-cyan-300 font-semibold;
+        }
+        .btn-func {
+            @apply text-fuchsia-400;
+        }
+
+        /* History panel styling */
+        .history-item {
+            @apply p-2 rounded-md cursor-pointer transition-colors duration-200 border border-transparent;
+        }
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Custom scrollbar for a futuristic look */
+        #history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        #history-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #history-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+        #history-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="text-white flex items-center justify-center min-h-screen p-4">
+
+    <main class="w-full max-w-6xl h-[90vh] max-h-[600px] flex flex-col md:flex-row gap-6 bg-black/30 backdrop-blur-md border border-white/10 p-6 rounded-2xl shadow-2xl shadow-black/50">
+
+        <!-- Calculator Section -->
+        <div class="flex-[3] flex flex-col bg-transparent p-4 rounded-xl">
+            <!-- Display with glowing effect -->
+            <div class="mb-4">
+                <input type="text" id="display" class="w-full bg-black/40 text-right text-5xl p-4 rounded-lg border-2 border-cyan-400/50 focus:outline-none focus:border-cyan-400 focus:shadow-[0_0_15px_rgba(56,189,248,0.5)] transition-shadow duration-300" readonly>
+            </div>
+
+            <!-- Buttons Grid -->
+            <div class="flex-grow calculator-grid">
+                <!-- Row 1 -->
+                <button class="btn btn-func" onclick="toggleRadDeg(this)">DEG</button>
+                <button class="btn btn-func" onclick="appendFunction('sin(')">sin</button>
+                <button class="btn btn-func" onclick="appendFunction('cos(')">cos</button>
+                <button class="btn btn-func" onclick="appendFunction('tan(')">tan</button>
+                <button class="btn btn-op" onclick="clearDisplay()">C</button>
+                <button class="btn btn-op" onclick="backspace()">←</button>
+                <button class="btn btn-op" onclick="appendOperator('/')">÷</button>
+                
+                <!-- Row 2 -->
+                <button class="btn btn-func" onclick="appendOperator('^')">xʸ</button>
+                <button class="btn btn-func" onclick="appendFunction('log(')">log</button>
+                <button class="btn btn-func" onclick="appendFunction('ln(')">ln</button>
+                <button class="btn btn-num" onclick="appendNumber(7)">7</button>
+                <button class="btn btn-num" onclick="appendNumber(8)">8</button>
+                <button class="btn btn-num" onclick="appendNumber(9)">9</button>
+                <button class="btn btn-op" onclick="appendOperator('*')">×</button>
+
+                <!-- Row 3 -->
+                <button class="btn btn-func" onclick="appendFunction('sqrt(')">√</button>
+                <button class="btn btn-func" onclick="factorial()">x!</button>
+                <button class="btn btn-func" onclick="appendConstant('Math.PI')">π</button>
+                <button class="btn btn-num" onclick="appendNumber(4)">4</button>
+                <button class="btn btn-num" onclick="appendNumber(5)">5</button>
+                <button class="btn btn-num" onclick="appendNumber(6)">6</button>
+                <button class="btn btn-op" onclick="appendOperator('-')">−</button>
+
+                <!-- Row 4 -->
+                <button class="btn btn-op text-cyan-200 !bg-cyan-500/30 row-span-2 text-2xl font-bold" onclick="calculate()">=</button>
+                <button class="btn btn-func" onclick="appendOperator('(')">(</button>
+                <button class="btn btn-func" onclick="appendOperator(')')">)</button>
+                <button class="btn btn-num" onclick="appendNumber(1)">1</button>
+                <button class="btn btn-num" onclick="appendNumber(2)">2</button>
+                <button class="btn btn-num" onclick="appendNumber(3)">3</button>
+                <button class="btn btn-op" onclick="appendOperator('+')">+</button>
+
+                <!-- Row 5 -->
+                <!-- Equals button spans here from Row 4 -->
+                <button class="btn btn-func col-start-2" onclick="appendConstant('Math.E')">e</button>
+                <button class="btn btn-func" onclick="appendOperator('%')">%</button>
+                <button class="btn btn-num col-span-2" onclick="appendNumber(0)">0</button>
+                <button class="btn btn-num" onclick="appendOperator('.')">.</button>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="flex-[1] flex flex-col bg-black/30 p-4 rounded-xl border border-white/10">
+            <h2 class="text-2xl font-semibold mb-4 text-center border-b-2 border-fuchsia-400/50 pb-2">History</h2>
+            <div id="history-list" class="flex-grow overflow-y-auto pr-2">
+                <!-- History items will be injected here -->
+            </div>
+            <button class="mt-4 w-full bg-red-600/50 hover:bg-red-600/70 border border-red-500/50 text-white py-2 rounded-lg transition-colors duration-200" onclick="clearHistory()">Clear History</button>
+        </div>
+
+    </main>
+
+    <script>
+        const display = document.getElementById('display');
+        const historyList = document.getElementById('history-list');
+
+        let isRadian = false; // Start in Degree mode
+        let history = [];
+
+        // --- Event Listeners for Keyboard Input ---
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            if (key >= '0' && key <= '9') {
+                appendNumber(key);
+            } else if (['+', '-', '*', '/'].includes(key)) {
+                appendOperator(key);
+            } else if (key === '.') {
+                appendOperator('.');
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault(); // Prevent form submission if inside one
+                calculate();
+            } else if (key === 'Backspace') {
+                backspace();
+            } else if (key === 'Escape') {
+                clearDisplay();
+            } else if (key === '(') {
+                 appendOperator('(');
+            } else if (key === ')') {
+                 appendOperator(')');
+            }
+        });
+
+
+        function appendNumber(number) {
+            display.value += number;
+        }
+
+        function appendOperator(op) {
+            const lastChar = display.value.slice(-1);
+            if (['+', '-', '*', '/', '^', '%', '.'].includes(lastChar) && op !== '(' && op !== ')') return; // Avoid double operators
+            display.value += op;
+        }
+        
+        function appendFunction(func) {
+            display.value += func;
+        }
+        
+        function appendConstant(constName) {
+            // Check if last character is a number, if so, add a multiplication sign
+            const lastChar = display.value.slice(-1);
+            if (!isNaN(parseInt(lastChar)) || lastChar === ')') {
+                 display.value += '*';
+            }
+            if (constName === 'Math.PI') display.value += 'π';
+            else if (constName === 'Math.E') display.value += 'e';
+        }
+
+        function clearDisplay() {
+            display.value = '';
+        }
+
+        function backspace() {
+            display.value = display.value.slice(0, -1);
+        }
+        
+        function toggleRadDeg(button) {
+            isRadian = !isRadian;
+            button.textContent = isRadian ? 'RAD' : 'DEG';
+            // Change color to indicate active state
+            button.classList.toggle('text-fuchsia-400', !isRadian);
+            button.classList.toggle('text-cyan-300', isRadian);
+        }
+
+        function calculate() {
+            try {
+                let expression = display.value;
+                const originalExpression = expression
+                                            .replace(/\*/g, '×')
+                                            .replace(/\//g, '÷');
+
+                // Replace user-friendly symbols with JS Math functions
+                expression = expression.replace(/π/g, 'Math.PI');
+                expression = expression.replace(/e/g, 'Math.E');
+                expression = expression.replace(/\^/g, '**');
+
+                // Handle trig functions with degree/radian conversion
+                const trigFunctions = ['sin', 'cos', 'tan'];
+                trigFunctions.forEach(func => {
+                    // Use a more robust regex to avoid replacing parts of other words
+                    const regex = new RegExp(`(?<![a-zA-Z])${func}\\(`, 'g');
+                    const replacement = isRadian ? `Math.${func}(` : `Math.${func}((Math.PI/180)*`;
+                    expression = expression.replace(regex, replacement);
+                });
+                
+                // Handle log, ln, sqrt
+                expression = expression.replace(/log\(/g, 'Math.log10(');
+                expression = expression.replace(/ln\(/g, 'Math.log(');
+                expression = expression.replace(/sqrt\(/g, 'Math.sqrt(');
+
+
+                const result = eval(expression);
+                if (isNaN(result) || !isFinite(result)) {
+                    throw new Error("Invalid calculation");
+                }
+                
+                display.value = result;
+                addToHistory(originalExpression, result);
+
+            } catch (error) {
+                console.error("Calculation Error:", error);
+                display.value = 'Error';
+            }
+        }
+
+        function factorial() {
+            try {
+                const num = parseFloat(display.value);
+                if (num < 0 || !Number.isInteger(num)) {
+                    throw new Error("Factorial is only for non-negative integers");
+                }
+                let result = 1;
+                for (let i = 2; i <= num; i++) {
+                    result *= i;
+                }
+                const originalExpression = `${num}!`;
+                display.value = result;
+                addToHistory(originalExpression, result);
+
+            } catch (error) {
+                console.error("Factorial Error:", error);
+                display.value = 'Error';
+            }
+        }
+
+        function addToHistory(expression, result) {
+            history.unshift({ expression, result }); // Add to the beginning of the array
+            if (history.length > 20) {
+                history.pop(); // Keep history size manageable
+            }
+            renderHistory();
+        }
+
+        function renderHistory() {
+            historyList.innerHTML = '';
+            history.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <p class="text-gray-400 text-sm">${item.expression} =</p>
+                    <p class="text-white text-lg font-semibold">${item.result}</p>
+                `;
+                div.onclick = () => {
+                    display.value = item.expression.replace(/×/g, '*').replace(/÷/g, '/');
+                };
+                historyList.appendChild(div);
+            });
+        }
+        
+        function clearHistory() {
+            history = [];
+            renderHistory();
+        }
+        
+        // Initial render
+        renderHistory();
+
+    </script>
+</body>
+</html>
+
